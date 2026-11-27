@@ -42,7 +42,7 @@ Error = "Error"  # the test itself couldn't run, e.g. DNS lookup failed
 # Port check settings.
 TEST_HOST = "portquiz.net"
 TIMEOUT_SECONDS = 5  # give up on a port after this long
-SLOW_THRESHOLD_MS = 3000  # connections slower than this are "Open - Slow Response"
+SLOW_THRESHOLD_MS = 110  # connections slower than this are "Open - Slow Response"
 
 # Ports to check, and what each one is for. { 443: "HTTPS", ... }
 PORTS = {
@@ -92,15 +92,16 @@ def check_port(
             f"{service}: no response within {timeout} s",
             blocked_advice + " A firewall may be silently dropping it.",
         )
-    except PermissionError:
-        # Adding catch for windows specific error, as it blocks the connection before leaving the device due to manual firewall rule.
-        return CheckResult(
-            name,
-            Blocked,
-            f"{service}: blocked by a firewall on this computer",
-            f"If the device needs {service}, check the firewall or security software "
-            f"on this computer allows outbound TCP {port}.",
-        )
+#    except PermissionError:
+#        # Adding catch for windows specific error, as it blocks the connection before leaving the device due to manual firewall rule.
+#        return CheckResult(
+#            name,
+#            Blocked,
+#            f"{service}: blocked by a firewall on this computer",
+#            f"If the device needs {service}, check the firewall or security software "
+#            f"on this computer allows outbound TCP {port}.",
+#        )
+
     except socket.gaierror:
         # The hostname couldn't be looked up, so no connection was attempted.
         return CheckResult(
