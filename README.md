@@ -1,6 +1,6 @@
 # Site Connectivity Checker
 
-A small diagnostic tool that answers one question: **can a connected device work on this network?**
+A small diagnostic tool that answers one question: **Can a connected device connect to required and recommended services / ports.**
 
 ## The problem
 
@@ -13,27 +13,64 @@ Connected devices (cameras, sensors, body-worn kit) often work perfectly in the 
 
 Support teams can't visit every site. This script can be sent to a customer's IT team, run in a minute, and produce a plain-English report that shows what is blocked and what to ask IT to change.
 
+Edge cases this may not effectively account for include: 
+
+Large premises with several extenders where connectivity / packet loss is not constant. 
+Where device may swap to cellular connectivity rather than wi-fi. 
+
 ## What it checks
 
 | Check | What it tells you | Status |
 |---|---|---|
 | DNS resolution | Can the network turn service names into addresses? | Planned |
-| Port reachability | Are the ports the device needs (e.g. 443 HTTPS, 8883 MQTT) open? | Planned |
+| Port reachability | Can the network make outbound TCP connections on the ports we care about? | Done |
 | Latency | Is the connection fast enough for uploads? | Planned |
 | Captive portal detection | Is a Wi-Fi login page intercepting traffic? | Planned |
 
-## Example output (target)
+### Port reachability
+
+The script tries a TCP connection to each of these ports on **portquiz.net**, a public server that listens on every TCP port so you can test which outbound ports a network allows:
+
+| Port | Service | Why it's checked |
+|---|---|---|
+| 443 | HTTPS | Example of a port the device needs |
+| 53 | DNS (TCP) | Example of a port the device needs |
+| 21 | FTP | Demonstration: should not normally be needed |
+| 23 | Telnet | Demonstration: should not normally be needed |
+| 5000 | App/dev port | Demonstration: common app/development port |
+| 50111 | Blocked Test Port | Demonstration: blocked by an outbound Windows Firewall rule on the demo machine |
+
+Each port gets one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| Open | Connected normally |
+| Open - Slow Response | Connected, but slower than the slow threshold (currently 3000 ms) |
+| Blocked | The connection was actively refused (TCP reset), or a firewall on this computer stopped it |
+| Timed Out | No reply within 5 seconds, usually a firewall silently dropping the traffic |
+| Error | The test itself couldn't run, for example because a DNS lookup failed or there was no network |
+
+This shows only whether the network lets traffic out on each port. It doesn't prove the service itself works (portquiz.net isn't a DNS server, for example), and it doesn't yet judge whether a port *should* be open.
+
+## Example output
+
+A real run on the demo machine:
 
 ```
-Site Connectivity Report
+Basic Connectivity Check
 ------------------------
-[PASS] DNS        api.example.com resolved in 18 ms
-[FAIL] Port 8883  Connection blocked
-       -> Devices will not be able to send events.
-          Ask IT to allow outbound TCP 8883 to api.example.com
-[WARN] Latency    310 ms average (expected < 150 ms)
-[PASS] Captive portal  None detected
+[Open] Port 443       HTTPS: connected in 108 ms
+[Open] Port 53        DNS (TCP): connected in 103 ms
+[Open] Port 21        FTP: connected in 102 ms
+[Open] Port 23        Telnet: connected in 101 ms
+[Open] Port 5000      App/dev port: connected in 103 ms
+[Blocked] Port 50111     Blocked Test Port: blocked by a firewall on this computer
+       -> If the device needs Blocked Test Port, check the firewall or security software on this computer allows outbound TCP 50111.
+
+Press Enter to exit...
 ```
+
+Port 50111 is blocked by a local Windows Firewall rule. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection, so the script handles it separately and reports it as `Blocked`.
 
 ## Running it
 
@@ -41,6 +78,15 @@ Requires Python 3.10+. No extra packages are needed.
 
 ```
 python connectivity_checker.py
+```
+
+The report stays on screen until you press Enter, so it can also be run by double-clicking the file.
+
+To run the tests (they use localhost and fakes, so they don't need the internet):
+
+```
+python -m pip install -r requirements-dev.txt
+python -m pytest
 ```
 
 ## Design principles
