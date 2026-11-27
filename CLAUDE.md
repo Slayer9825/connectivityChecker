@@ -13,12 +13,6 @@ A Python script that checks whether a network allows a connected device to work:
 - **Settings:** `TIMEOUT_SECONDS` = 5 and `SLOW_THRESHOLD_MS` = 3000, both defined at the top of the file.
 - **Not built yet:** DNS resolution, latency and captive portal checks.
 
-## About me
-
-- I'm a support engineer with strong experience in network troubleshooting (NAT, port forwarding, router issues) and APIs.
-- I'm more fluent in JavaScript than Python. When you introduce a Python concept I may not know, explain it briefly, and compare it to the JavaScript equivalent where that helps.
-- I need to be able to explain every line of this code in an interview. Prefer clear, simple code over clever code.
-
 ## Rules
 
 - **Standard library only** in `connectivity_checker.py`. No third-party packages. Tests may use `pytest`.
