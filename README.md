@@ -71,12 +71,6 @@ python connectivity_checker.py
 
 The report stays on screen until you press Enter, so it can also be run by double-clicking the file.
 
-
-```
-python -m pip install -r requirements-dev.txt
-python -m pytest
-```
-
 ## Design principles
 
 - **Standard library only**, so a customer's IT team can run it without installing anything
