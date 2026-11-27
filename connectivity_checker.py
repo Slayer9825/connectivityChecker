@@ -42,7 +42,7 @@ Error = "Error"  # the test itself couldn't run, e.g. DNS lookup failed
 # Port check settings.
 TEST_HOST = "portquiz.net"
 TIMEOUT_SECONDS = 5  # give up on a port after this long
-SLOW_THRESHOLD_MS = 110  # connections slower than this are "Open - Slow Response"
+SLOW_THRESHOLD_MS = 110  # connections slower than this are "Open - Slow Response". Manually set to 110ms to demonstrate the slow response status, as portquiz.net is usually very fast.
 
 # Ports to check, and what each one is for. { 443: "HTTPS", ... }
 PORTS = {
