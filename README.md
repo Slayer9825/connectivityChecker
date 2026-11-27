@@ -4,28 +4,21 @@ A small diagnostic tool that answers one question: **Can a connected device conn
 
 ## The problem
 
-Connected devices (cameras, sensors, body-worn kit) often work perfectly in the office and then drop offline at a customer site. The cause is usually the network, not the device:
+Connected devices are unable to use certain online functionality either some or all of the time. Useful for troubleshooting whether basic required ports are experiencing slow traffic, timing out or blocked.
 
+- Change from Wi-Fi network to mobile / cellular with some ports potentially being blocked by default from carrier 
 - A corporate firewall blocks the ports the device needs
 - Guest Wi-Fi sits behind a captive portal (a login page) the device can't click through
-- DNS is filtered or slow
-- Latency is high enough that uploads time out
+- Latency is high enough that uploads time out. 
 
-Support teams can't visit every site. This script can be sent to a customer's IT team, run in a minute, and produce a plain-English report that shows what is blocked and what to ask IT to change.
-
-Edge cases this may not effectively account for include: 
-
-Large premises with several extenders where connectivity / packet loss is not constant. 
-Where device may swap to cellular connectivity rather than wi-fi. 
+The script is intended to be run directly on the affected device.
 
 ## What it checks
 
 | Check | What it tells you | Status |
 |---|---|---|
-| DNS resolution | Can the network turn service names into addresses? | Planned |
 | Port reachability | Can the network make outbound TCP connections on the ports we care about? | Done |
-| Latency | Is the connection fast enough for uploads? | Planned |
-| Captive portal detection | Is a Wi-Fi login page intercepting traffic? | Planned |
+| Latency | Is the connection fast enough for uploads? | Done |
 
 ### Port reachability
 
@@ -35,10 +28,6 @@ The script tries a TCP connection to each of these ports on **portquiz.net**, a 
 |---|---|---|
 | 443 | HTTPS | Example of a port the device needs |
 | 53 | DNS (TCP) | Example of a port the device needs |
-| 21 | FTP | Demonstration: should not normally be needed |
-| 23 | Telnet | Demonstration: should not normally be needed |
-| 5000 | App/dev port | Demonstration: common app/development port |
-| 50111 | Blocked Test Port | Demonstration: blocked by an outbound Windows Firewall rule on the demo machine |
 
 Each port gets one of these statuses:
 
@@ -70,7 +59,7 @@ Basic Connectivity Check
 Press Enter to exit...
 ```
 
-Port 50111 is blocked by a local Windows Firewall rule. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection, so the script handles it separately and reports it as `Blocked`.
+Port 50111 is blocked by a local Windows Firewall rule in the above test example. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection.
 
 ## Running it
 
@@ -82,7 +71,6 @@ python connectivity_checker.py
 
 The report stays on screen until you press Enter, so it can also be run by double-clicking the file.
 
-To run the tests (they use localhost and fakes, so they don't need the internet):
 
 ```
 python -m pip install -r requirements-dev.txt
