@@ -10,7 +10,7 @@ A Python script that checks whether a network allows a connected device to work:
 - **Test host:** all ports are tested against `portquiz.net`, a public server that listens on every TCP port. Its name is in `TEST_HOST`.
 - **Demo blocked port:** 50111 is blocked by an outbound Windows Firewall rule on my machine. On any other machine it will show as Open.
 - **Local firewall blocks:** a block by Windows Firewall on this computer gives WinError 10013 (`PermissionError`). `check_port()` catches it separately and reports `Blocked`.
-- **Settings:** `TIMEOUT_SECONDS` = 5 and `SLOW_THRESHOLD_MS` = 3000, both defined at the top of the file.
+- **Settings:** `TIMEOUT_SECONDS` = 5 and `SLOW_THRESHOLD_MS` = 110ms, both defined at the top of the file.
 - **Not built yet:** DNS resolution, latency and captive portal checks.
 
 ## Rules
