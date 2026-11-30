@@ -1,2 +1,0 @@
-# Only needed for running tests. The checker itself uses the standard library.
-pytest
