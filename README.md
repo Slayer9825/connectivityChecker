@@ -38,17 +38,19 @@ The script tries a TCP connection to each of these ports on **portquiz.net**, a 
 | 21 | FTP | Demonstration: should not normally be needed |
 | 23 | Telnet | Demonstration: should not normally be needed |
 | 5000 | App/dev port | Demonstration: common app/development port |
-| 50111 | Blocked Test Port | Demonstration: blocked by an outbound Windows Firewall rule on the demo machine |
+| 50111 | Blocked Test Port | Demonstration: blocked by an outbound Windows Firewall rule on the demo machine (on any other machine it shows as Open) |
 
 Each port gets one of these statuses:
 
 | Status | Meaning |
 |---|---|
 | Open | Connected normally |
-| Open - Slow Response | Connected, but slower than the slow threshold (currently 3000 ms) |
+| Open - Slow Response | Connected, but slower than the slow threshold (currently 400 ms) |
 | Blocked | The connection was actively refused (TCP reset), or a firewall on this computer stopped it |
 | Timed Out | No reply within 5 seconds, usually a firewall silently dropping the traffic |
 | Error | The test itself couldn't run, for example because a DNS lookup failed or there was no network |
+
+The slow threshold is 400 ms. portquiz.net usually connects in about 100–180 ms, so on a normal connection every reachable port shows as Open. "Open - Slow Response" appears only on a slow or congested network.
 
 This shows only whether the network lets traffic out on each port. It doesn't prove the service itself works (portquiz.net isn't a DNS server, for example), and it doesn't yet judge whether a port *should* be open.
 
@@ -59,18 +61,18 @@ A real run on the demo machine:
 ```
 Basic Connectivity Check
 ------------------------
-[Open] Port 443       HTTPS: connected in 108 ms
+[Open] Port 443       HTTPS: connected in 109 ms
 [Open] Port 53        DNS (TCP): connected in 103 ms
-[Open] Port 21        FTP: connected in 102 ms
-[Open] Port 23        Telnet: connected in 101 ms
-[Open] Port 5000      App/dev port: connected in 103 ms
+[Open] Port 21        FTP: connected in 124 ms
+[Open] Port 23        Telnet: connected in 102 ms
+[Open] Port 5000      App/dev port: connected in 102 ms
 [Blocked] Port 50111     Blocked Test Port: blocked by a firewall on this computer
        -> If the device needs Blocked Test Port, check the firewall or security software on this computer allows outbound TCP 50111.
 
 Press Enter to exit...
 ```
 
-Port 50111 is blocked by a local Windows Firewall rule. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection, so the script handles it separately and reports it as `Blocked`.
+Port 50111 is blocked by a local Windows Firewall rule. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection, so the script catches `PermissionError` separately and reports it as `Blocked`, with advice that points to the firewall on this computer.
 
 ## Running it
 
@@ -82,18 +84,13 @@ python connectivity_checker.py
 
 The report stays on screen until you press Enter, so it can also be run by double-clicking the file.
 
-To run the tests (they use localhost and fakes, so they don't need the internet):
-
-```
-python -m pip install -r requirements-dev.txt
-python -m pytest
-```
+There are no automated tests. Changes are checked by running the script and comparing the report against known conditions, such as the firewall-blocked port 50111. The slow and timeout results are tested with [Clumsy](https://jagt.github.io/clumsy/), a Windows tool that adds lag or drops packets, to simulate a poor network.
 
 ## Design principles
 
 - **Standard library only**, so a customer's IT team can run it without installing anything
 - **Plain-English output** that tells you what failed, what it means and what to ask IT
-- **One check at a time**: each check is small, tested and committed on its own
+- **One check at a time**: each check is small and committed on its own
 
 ## How this was built
 

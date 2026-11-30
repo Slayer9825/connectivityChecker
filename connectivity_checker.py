@@ -42,7 +42,7 @@ Error = "Error"  # the test itself couldn't run, e.g. DNS lookup failed
 # Port check settings.
 TEST_HOST = "portquiz.net"
 TIMEOUT_SECONDS = 5  # give up on a port after this long
-SLOW_THRESHOLD_MS = 110  # connections slower than this are "Open - Slow Response". Manually set to 110ms to demonstrate the slow response status, as portquiz.net is usually very fast.
+SLOW_THRESHOLD_MS = 400  # connections slower than this are "Open - Slow Response".
 
 # Ports to check, and what each one is for. { 443: "HTTPS", ... }
 PORTS = {
@@ -75,7 +75,7 @@ def check_port(
     name = f"Port {port}"
     blocked_advice = f"If the device needs {service}, ensure outbound TCP {port} is allowed."
 
-    start = time.perf_counter()  # a high-precision clock, like performance.now() in JS
+    start = time.perf_counter()
     try:
         # Does the DNS lookup and the TCP handshake (SYN, SYN-ACK, ACK).
         # 'with' closes the connection again when the block ends.
@@ -92,15 +92,15 @@ def check_port(
             f"{service}: no response within {timeout} s",
             blocked_advice + " A firewall may be silently dropping it.",
         )
-#    except PermissionError:
-#        # Adding catch for windows specific error, as it blocks the connection before leaving the device due to manual firewall rule.
-#        return CheckResult(
-#            name,
-#            Blocked,
-#            f"{service}: blocked by a firewall on this computer",
-#            f"If the device needs {service}, check the firewall or security software "
-#            f"on this computer allows outbound TCP {port}.",
-#        )
+    except PermissionError:
+        # Adding catch for windows specific error, as it blocks the connection before leaving the device due to manual firewall rule.
+        return CheckResult(
+            name,
+            Blocked,
+            f"{service}: blocked by a firewall on this computer",
+            f"If the device needs {service}, check the firewall or security software "
+            f"on this computer allows outbound TCP {port}.",
+        )
 
     except socket.gaierror:
         # The hostname couldn't be looked up, so no connection was attempted.
@@ -171,7 +171,4 @@ def main() -> None:
     input("\nPress Enter to exit...")
 
 
-# This block runs only when the file is run directly (python connectivity_checker.py),
-# not when it's imported by the tests.
-if __name__ == "__main__":
-    main()
+main()
