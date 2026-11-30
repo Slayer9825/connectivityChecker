@@ -28,13 +28,10 @@ The script tries a TCP connection to each of these ports on **portquiz.net**, a 
 |---|---|---|
 | 443 | HTTPS | Example of a port the device needs |
 | 53 | DNS (TCP) | Example of a port the device needs |
-<<<<<<< HEAD
 | 21 | FTP | Demonstration: should not normally be needed |
 | 23 | Telnet | Demonstration: should not normally be needed |
 | 5000 | App/dev port | Demonstration: common app/development port |
 | 50111 | Blocked Test Port | Demonstration: blocked by an outbound Windows Firewall rule on the demo machine (on any other machine it shows as Open) |
-=======
->>>>>>> ab9c3cba9de525abf20ca927a19b9e813e4b9d4b
 
 Each port gets one of these statuses:
 
@@ -68,11 +65,7 @@ Basic Connectivity Check
 Press Enter to exit...
 ```
 
-<<<<<<< HEAD
 Port 50111 is blocked by a local Windows Firewall rule. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection, so the script catches `PermissionError` separately and reports it as `Blocked`, with advice that points to the firewall on this computer.
-=======
-Port 50111 is blocked by a local Windows Firewall rule in the above test example. Windows reports that as "access forbidden" (WinError 10013, a `PermissionError` in Python) rather than a refused connection.
->>>>>>> ab9c3cba9de525abf20ca927a19b9e813e4b9d4b
 
 ## Running it
 
@@ -84,11 +77,8 @@ python connectivity_checker.py
 
 The report stays on screen until you press Enter, so it can also be run by double-clicking the file.
 
-<<<<<<< HEAD
 There are no automated tests. Changes are checked by running the script and comparing the report against known conditions, such as the firewall-blocked port 50111. The slow and timeout results are tested with [Clumsy](https://jagt.github.io/clumsy/), a Windows tool that adds lag or drops packets, to simulate a poor network.
 
-=======
->>>>>>> ab9c3cba9de525abf20ca927a19b9e813e4b9d4b
 ## Design principles
 
 - **Standard library only**, so a customer's IT team can run it without installing anything
